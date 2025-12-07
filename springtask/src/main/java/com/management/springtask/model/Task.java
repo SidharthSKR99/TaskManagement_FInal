@@ -1,32 +1,112 @@
 package com.management.springtask.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
+import java.time.LocalDateTime;
 
-@Entity // Tells Hibernate: "Make a table out of this class"
-@Data // Lombok: Generates Getters, Setters, toString
-@NoArgsConstructor // JPA needs an empty constructor
-@AllArgsConstructor
+@Entity
 public class Task {
 
-    @Id // The Primary Key
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-increment (1, 2, 3...)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String title;
     private String description;
 
     // "Double" allows us to insert between 1 and 2 (e.g., 1.5)
-    // This is the secret to fast drag-and-drop reordering!
     private Double position;
 
     // Relationships
-    // Many Tasks belong to One Column
     @ManyToOne
-    @JoinColumn(name = "column_id") // The Foreign Key column name in the DB
-    @JsonIgnore
+    @JoinColumn(name = "column_id")
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private BoardColumn column;
+
+    // --- NEW FIELDS ---
+    @ManyToOne
+    @JoinColumn(name = "assignee_id")
+    private User assignee;
+
+    private LocalDateTime deadline;
+
+    public Task() {
+    }
+
+    public Task(Long id, String title, String description, Double position, BoardColumn column, User assignee,
+            LocalDateTime deadline) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.position = position;
+        this.column = column;
+        this.assignee = assignee;
+        this.deadline = deadline;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Double getPosition() {
+        return position;
+    }
+
+    public void setPosition(Double position) {
+        this.position = position;
+    }
+
+    public BoardColumn getColumn() {
+        return column;
+    }
+
+    public void setColumn(BoardColumn column) {
+        this.column = column;
+    }
+
+    public User getAssignee() {
+        return assignee;
+    }
+
+    public void setAssignee(User assignee) {
+        this.assignee = assignee;
+    }
+
+    public LocalDateTime getDeadline() {
+        return deadline;
+    }
+
+    public void setDeadline(LocalDateTime deadline) {
+        this.deadline = deadline;
+    }
+
+    @Override
+    public String toString() {
+        return "Task{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", description='" + description + '\'' +
+                ", position=" + position +
+                ", deadline=" + deadline +
+                '}';
+    }
 }
